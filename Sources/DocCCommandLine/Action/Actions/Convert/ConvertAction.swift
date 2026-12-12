@@ -48,6 +48,7 @@ public struct ConvertAction: AsyncAction {
     
     private let transformForStaticHostingOptions: TransformForStaticHostingOptions
     private let hostingBasePath: String?
+    private let canonicalLocation: URL?
     
     let sourceRepository: SourceRepository?
     
@@ -139,6 +140,7 @@ public struct ConvertAction: AsyncAction {
         self.documentationCoverageOptions = documentationCoverageOptions
         self.transformForStaticHostingOptions = transformForStaticHostingOptions
         self.hostingBasePath = hostingBasePath
+        self.canonicalLocation = canonicalLocation
         self.sourceRepository = sourceRepository
         
         let filterLevel: DiagnosticSeverity
@@ -179,7 +181,6 @@ public struct ConvertAction: AsyncAction {
         configuration.featureFlags = featureFlags
         configuration.externalMetadata.diagnosticLevel = filterLevel
         configuration.externalMetadata.currentPlatforms = currentPlatforms
-        configuration.externalMetadata.canonicalLocation = canonicalLocation
 
         // Inject user-set flags.
         configuration.externalMetadata.inheritDocs = inheritDocs
@@ -364,6 +365,7 @@ public struct ConvertAction: AsyncAction {
                 inputFileManager: inputFileManager,
                 outputFileManager: outputFileManager,
                 prettyPrint: shouldPrettyPrintOutputHTML,
+                canonicalLocation: canonicalLocation,
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
                 customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil
             )
@@ -373,6 +375,7 @@ public struct ConvertAction: AsyncAction {
                 inputFileManager: inputFileManager,
                 outputFileManager: outputFileManager,
                 htmlTemplate: indexHTML,
+                canonicalLocation: canonicalLocation,
                 customHeader: experimentalEnableCustomTemplates ? inputs.customHeader : nil,
                 customFooter: experimentalEnableCustomTemplates ? inputs.customFooter : nil
             )

@@ -94,6 +94,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         }
     }
     private var htmlTemplate: HTMLTemplate
+    private let canonicalLocation: URL?
     // FIXME: Extract the file writing (and directory creation) functionality from this RenderNode (JSON) specific type.
     private let fileWriter: JSONEncodingRenderNodeWriter
     
@@ -102,6 +103,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
         inputFileManager: some ReadOnlyFileManagerProtocol,
         outputFileManager: some FileManagerProtocol,
         htmlTemplate: URL,
+        canonicalLocation: URL? = nil,
         customHeader: URL?,
         customFooter: URL?,
         prettyPrintOutput: Bool = shouldPrettyPrintOutputHTML
@@ -124,6 +126,7 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
             customTemplates: customTemplates
         )
         self.prettyPrintOutput = prettyPrintOutput
+        self.canonicalLocation = canonicalLocation
         self.fileWriter = JSONEncodingRenderNodeWriter(
             targetFolder: targetFolder,
             fileManager: outputFileManager,
@@ -132,13 +135,16 @@ struct FileWritingHTMLContentConsumer: HTMLContentConsumer {
     }
     
     func consume(pageInfo: HTMLRenderer.RenderedPageInfo, forPage reference: ResolvedTopicReference) throws {
+        let pagePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true)
+        var metadata = pageInfo.metadata
+        metadata.canonicalURL = canonicalLocation?.appendingPathComponent(pagePath, isDirectory: false)
         let htmlString = htmlTemplate.makeContent(
             content: pageInfo.content,
-            metadata: pageInfo.metadata,
+            metadata: metadata,
             prettyPrint: prettyPrintOutput
         )
         
-        let relativeFilePath = NodeURLGenerator.fileSafeReferencePath(reference, lowercased: true) + "/index.html"
+        let relativeFilePath = pagePath + "/index.html"
         try fileWriter.write(Data(htmlString.utf8), toFileSafePath: relativeFilePath)
     }
 }
