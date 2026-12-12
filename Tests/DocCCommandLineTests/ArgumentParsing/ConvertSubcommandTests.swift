@@ -496,6 +496,7 @@ class ConvertSubcommandFlagParsingTests {
         // affected by other tests' changing it.
         originalTemplatePath = ProcessInfo.processInfo.environment[TemplateOption.environmentVariableKey]
         let testTemplate = try #require(Bundle.module.url(forResource: "Test Template", withExtension: nil, subdirectory: "Test Resources"))
+        try "".write(to: testTemplate.appendingPathComponent("index-template.html"), atomically: true, encoding: .utf8)
         SetEnvironmentVariable(TemplateOption.environmentVariableKey, testTemplate.path)
     }
     
@@ -713,8 +714,6 @@ class ConvertSubcommandFlagParsingTests {
     @Test
     func parsingCanonicalLocationAlongsideHostingBasePath() throws {
         let convert = try Docc.Convert.parse([
-            // Avoid validating the index template.
-            "--no-transform-for-static-hosting",
             "--canonical-location", "https://example.com/canonical/base/path",
             "--hosting-base-path", "/hosting/base/path",
         ])
